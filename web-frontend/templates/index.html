@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电商用户行为分析系统</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+</head>
+<body class="bg-gray-100">
+    <div class="container mx-auto px-4 py-8">
+        <h1 class="text-3xl font-bold text-center mb-8 text-gray-800">电商用户行为分析系统</h1>
+
+        <!-- 筛选控制 -->
+        <div class="bg-white rounded-lg shadow-md p-4 mb-6">
+            <div class="flex flex-wrap items-center gap-4">
+                <div class="flex items-center">
+                    <label for="date-filter" class="mr-2 font-medium text-gray-700">日期筛选:</label>
+                    <select id="date-filter" class="border border-gray-300 rounded px-3 py-2">
+                        <option value="all">全部时间</option>
+                        <option value="today">今天</option>
+                        <option value="week">本周</option>
+                        <option value="month">本月</option>
+                        <option value="year">今年</option>
+                    </select>
+                </div>
+                <div class="flex items-center">
+                    <label for="year-filter" class="mr-2 font-medium text-gray-700">年份:</label>
+                    <select id="year-filter" class="border border-gray-300 rounded px-3 py-2">
+                        <option value="2026">2026</option>
+                        <option value="2025">2025</option>
+                        <option value="2024">2024</option>
+                    </select>
+                </div>
+                <div class="flex items-center">
+                    <label for="month-filter" class="mr-2 font-medium text-gray-700">月份:</label>
+                    <select id="month-filter" class="border border-gray-300 rounded px-3 py-2">
+                        <option value="all">全部</option>
+                        <option value="1">1月</option>
+                        <option value="2">2月</option>
+                        <option value="3">3月</option>
+                        <option value="4">4月</option>
+                        <option value="5">5月</option>
+                        <option value="6">6月</option>
+                        <option value="7">7月</option>
+                        <option value="8">8月</option>
+                        <option value="9">9月</option>
+                        <option value="10">10月</option>
+                        <option value="11">11月</option>
+                        <option value="12">12月</option>
+                    </select>
+                </div>
+                <div class="flex items-center">
+                    <label for="day-filter" class="mr-2 font-medium text-gray-700">日期:</label>
+                    <select id="day-filter" class="border border-gray-300 rounded px-3 py-2">
+                        <option value="all">全部</option>
+                        <option value="1">1日</option>
+                        <option value="2">2日</option>
+                        <option value="3">3日</option>
+                        <option value="4">4日</option>
+                        <option value="5">5日</option>
+                        <option value="6">6日</option>
+                        <option value="7">7日</option>
+                        <option value="8">8日</option>
+                        <option value="9">9日</option>
+                        <option value="10">10日</option>
+                        <option value="11">11日</option>
+                        <option value="12">12日</option>
+                        <option value="13">13日</option>
+                        <option value="14">14日</option>
+                        <option value="15">15日</option>
+                        <option value="16">16日</option>
+                        <option value="17">17日</option>
+                        <option value="18">18日</option>
+                        <option value="19">19日</option>
+                        <option value="20">20日</option>
+                        <option value="21">21日</option>
+                        <option value="22">22日</option>
+                        <option value="23">23日</option>
+                        <option value="24">24日</option>
+                        <option value="25">25日</option>
+                        <option value="26">26日</option>
+                        <option value="27">27日</option>
+                        <option value="28">28日</option>
+                        <option value="29">29日</option>
+                        <option value="30">30日</option>
+                        <option value="31">31日</option>
+                    </select>
+                </div>
+                <button onclick="applyFilter()" class="btn btn-primary">应用筛选</button>
+            </div>
+        </div>
+
+        <!-- 统计卡片 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-blue-100 text-blue-500">
+                        <i class="fas fa-eye text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">总浏览数</p>
+                        <p class="text-2xl font-semibold text-gray-900" id="total-views">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-green-100 text-green-500">
+                        <i class="fas fa-users text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">实时在线用户</p>
+                        <p class="text-2xl font-semibold text-gray-900" id="online-users">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-purple-100 text-purple-500">
+                        <i class="fas fa-fire text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">爆款商品数</p>
+                        <p class="text-2xl font-semibold text-gray-900" id="hot-products-count">0</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 图表区域 -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- 爆款商品柱状图 -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-xl font-semibold mb-4 text-gray-800">爆款商品排行榜</h2>
+                <div id="hot-products-chart" style="width: 100%; height: 400px;"></div>
+            </div>
+
+            <!-- 转化率饼图 -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-xl font-semibold mb-4 text-gray-800">转化率排行榜</h2>
+                <div id="conversion-chart" style="width: 100%; height: 400px;"></div>
+            </div>
+        </div>
+
+        <!-- 实时数据表格 -->
+        <div class="bg-white rounded-lg shadow-md p-6 mt-6">
+            <h2 class="text-xl font-semibold mb-4 text-gray-800">实时数据</h2>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">商品ID</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">浏览量</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">转化率</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">状态</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200" id="hot-products-table">
+                        <!-- 动态填充 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 详情弹窗 -->
+    <div id="detail-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+            <h3 class="text-lg font-semibold mb-4">商品详情</h3>
+            <div id="detail-content"></div>
+            <button onclick="closeDetailModal()" class="mt-4 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">关闭</button>
+        </div>
+    </div>
+
+    <script>
+        // 初始化ECharts实例
+        const hotProductsChart = echarts.init(document.getElementById('hot-products-chart'));
+        const conversionChart = echarts.init(document.getElementById('conversion-chart'));
+
+        // 配置选项
+        const hotProductsOption = {
+            title: {
+                text: '爆款商品浏览量',
+                left: 'center'
+            },
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'shadow'
+                }
+            },
+            xAxis: {
+                type: 'category',
+                data: [],
+                axisLabel: {
+                    rotate: 45
+                }
+            },
+            yAxis: {
+                type: 'value',
+                name: '浏览量'
+            },
+            series: [{
+                data: [],
+                type: 'bar',
+                showBackground: true,
+                backgroundStyle: {
+                    color: 'rgba(180, 180, 180, 0.2)'
+                }
+            }]
+        };
+
+        const conversionOption = {
+            title: {
+                text: '转化率排行榜',
+                left: 'center'
+            },
+            tooltip: {
+                trigger: 'item',
+                formatter: '{a} <br/>{b}: {c}%'
+            },
+            legend: {
+                orient: 'vertical',
+                left: 'left'
+            },
+            series: [{
+                name: '转化率',
+                type: 'pie',
+                radius: '50%',
+                data: [],
+                emphasis: {
+                    itemStyle: {
+                        shadowBlur: 10,
+                        shadowOffsetX: 0,
+                        shadowColor: 'rgba(0, 0, 0, 0.5)'
+                    }
+                }
+            }]
+        };
+
+        // 更新图表
+        function updateCharts(hotProducts, conversionRanking) {
+            // 更新爆款商品图表
+            const hotProductsData = hotProducts.map(item => ({
+                name: `商品${item.product_id}`,
+                value: item.view_count
+            }));
+
+            hotProductsOption.xAxis.data = hotProductsData.map(item => item.name);
+            hotProductsOption.series[0].data = hotProductsData;
+            hotProductsChart.setOption(hotProductsOption);
+
+            // 更新转化率图表
+            const conversionData = conversionRanking.map(item => ({
+                name: `商品${item.product_id}`,
+                value: (item.conversion_rate * 100).toFixed(2)
+            }));
+
+            conversionOption.series[0].data = conversionData;
+            conversionChart.setOption(conversionOption);
+
+            // 更新表格
+            updateTable(hotProducts, conversionRanking);
+        }
+
+        // 更新表格
+        function updateTable(hotProducts, conversionRanking) {
+            const tableBody = document.getElementById('hot-products-table');
+            tableBody.innerHTML = '';
+
+            // 合并数据
+            const combinedData = hotProducts.map(product => {
+                const conversion = conversionRanking.find(item => item.product_id === product.product_id);
+                return {
+                    ...product,
+                    conversion_rate: conversion ? conversion.conversion_rate : 0
+                };
+            });
+
+            combinedData.forEach(product => {
+                const row = document.createElement('tr');
+                const status = product.conversion_rate > 0.1 ?
+                    '<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">高转化</span>' :
+                    '<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">普通</span>';
+
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${product.product_id}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${product.view_count}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${(product.conversion_rate * 100).toFixed(2)}%</td>
+                    <td class="px-6 py-4 whitespace-nowrap">${status}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <button onclick="showProductDetail(${product.product_id})" class="text-blue-500 hover:text-blue-700">查看详情</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // 显示商品详情
+        function showProductDetail(productId) {
+            const modal = document.getElementById('detail-modal');
+            const content = document.getElementById('detail-content');
+
+            // 这里应该从API获取商品详情，这里用模拟数据
+            content.innerHTML = `
+                <p><strong>商品ID:</strong> ${productId}</p>
+                <p><strong>浏览量:</strong> ${Math.floor(Math.random() * 10000)}</p>
+                <p><strong>转化率:</strong> ${(Math.random() * 0.5).toFixed(2)}%</p>
+                <p><strong>最后更新:</strong> ${new Date().toLocaleString()}</p>
+            `;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        // 关闭详情弹窗
+        function closeDetailModal() {
+            const modal = document.getElementById('detail-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // 更新统计卡片
+        function updateStats(totalViews, onlineUsers, hotProductsCount) {
+            document.getElementById('total-views').textContent = totalViews.toLocaleString();
+            document.getElementById('online-users').textContent = onlineUsers;
+            document.getElementById('hot-products-count').textContent = hotProductsCount;
+        }
+
+        // 应用筛选
+        function applyFilter() {
+            const dateFilter = document.getElementById('date-filter').value;
+            const yearFilter = document.getElementById('year-filter').value;
+            const monthFilter = document.getElementById('month-filter').value;
+            const dayFilter = document.getElementById('day-filter').value;
+
+            // 这里应该根据筛选条件获取数据
+            console.log('应用筛选:', { dateFilter, yearFilter, monthFilter, dayFilter });
+            fetchData();
+        }
+
+        // 获取数据
+        async function fetchData() {
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+
+                if (data.error) {
+                    console.error('获取数据失败:', data.error);
+                    return;
+                }
+
+                updateStats(data.total_views, data.online_users, data.hot_products.length);
+                updateCharts(data.hot_products, data.conversion_ranking);
+            } catch (error) {
+                console.error('获取数据失败:', error);
+            }
+        }
+
+        // 定时获取数据
+        setInterval(fetchData, 5000);
+
+        // 初始加载数据
+        fetchData();
+
+        // 响应式调整图表大小
+        window.addEventListener('resize', function() {
+            hotProductsChart.resize();
+            conversionChart.resize();
+        });
+    </script>
+</body>
+</html>

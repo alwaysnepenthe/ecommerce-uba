@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  # MySQL数据库
+  mysql:
+    build:
+      context: ./database
+      dockerfile: Dockerfile
+    environment:
+      - MYSQL_ROOT_PASSWORD=171819ssj99!  # 保留root密码配置
+      - MYSQL_DATABASE=ecommerce_db       # 保留初始化数据库配置
+    restart: always
+    volumes:
+      - mysql_data:/var/lib/mysql
+    ports:
+      - "3307:3306"
+    networks:
+      - ecommerce_network
+
+  # 数据模拟生成器
+  data-generator:
+    build:
+      context: ./data-generator
+      dockerfile: Dockerfile
+    depends_on:
+      - mysql
+    networks:
+      - ecommerce_network
+
+  # 数据处理服务
+  data-processor:
+    build:
+      context: ./data-processor
+      dockerfile: Dockerfile
+    depends_on:
+      - mysql
+    networks:
+      - ecommerce_network
+
+  # Web前端服务
+  web-frontend:
+    build:
+      context: ./web-frontend
+      dockerfile: Dockerfile
+    depends_on:
+      - mysql
+    ports:
+      - "5000:5000"
+    networks:
+      - ecommerce_network
+
+# 网络配置
+networks:
+  ecommerce_network:
+    driver: bridge
+
+# 数据卷
+volumes:
+  mysql_data:

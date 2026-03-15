@@ -1,0 +1,17 @@
+# Docker 相关（核心！不要上传容器/镜像文件）
+.dockerignore
+docker-compose.override.yml
+*.log
+*.tmp
+.idea/
+.vscode/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+env/
+venv/
+.venv/
+node_modules/
+.DS_Store
+.git/
